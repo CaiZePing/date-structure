@@ -1,0 +1,16 @@
+# 匹配一级目录下无后缀文件（编译出的可执行，如SqList、Test、Demo）
+*
+# 放开所有需要上传的源码/配置文件
+!*.cpp
+!*.hpp
+!*.h
+!makefile
+!*.md
+!*.txt
+!*.gitignore
+
+# 编译中间产物
+*.o
+*.out
+*.dylib
+*.a
