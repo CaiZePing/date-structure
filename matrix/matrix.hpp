@@ -93,27 +93,7 @@ bool getMatrixElement(const Matrix* matrix, int row, int col, double* value) {
 
 // 获取矩阵的代数余子式
 bool getCofactor(const Matrix* matrix, Matrix* cofactor) {
-    if (matrix->data == NULL || cofactor == NULL) {
-        return false;
-    }
+    if (matrix->data == NULL || cofactor == NULL || !initMatrix(cofactor, matrix->rows, matrix->cols)) return false;
 
-    // Initialize the cofactor matrix with size (rows) x (cols)
-    if (!initMatrix(cofactor, matrix->rows, matrix->cols)) {
-        return false;
-    }
-
-    for (int i = 0; i < matrix->rows; ++i) {
-        for (int j = 0; j < matrix->cols; ++j) {
-            for (int k = 0; k < matrix->rows; ++k) {
-                for (int l = 0; l < matrix->cols; ++l) {
-                    // Skip the current row and column
-                    if (k != i && l != j) {
-                        // Calculate the index in the cofactor matrix
-                        cofactor->data[cofactorRow][cofactorCol] = matrix->data[k][l];
-                    }
-                }
-            }
-        }
-    }
     return true;
 }

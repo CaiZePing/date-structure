@@ -104,11 +104,12 @@ bool Concat(MyStr& s,const MyStr& a,const MyStr& b) {
 // 定位操作，查找子串在主串中的位置
 int Index(const MyStr& s,const MyStr& a) {
     // 采用 kmp 算法
+#if NEXT
     uint32_t* next = (uint32_t*)malloc((a.size - 1) * sizeof(uint32_t));
     next[0] = 0;
     // 计算 next
     size_t len = 0; // 当前最长公共前后缀长度
-    int i = 1, j;
+    uint32_t i = 1, j;
     while ( i < a.size - 1) {
         // 如果当前两个一样
         if(a.data[len] == a.data[i]) {
@@ -116,7 +117,7 @@ int Index(const MyStr& s,const MyStr& a) {
             next[i++] = (++len);
         } else if(len == 0) { // 当前没有公共前后缀长度
             next[i++] = 0; // 直接将 next 值设为 0
-        } else { // len 有值，将 next[len] 值 给 len，说明之前的值是一样的
+        } else { // len 有值，将 next[len - 1] 值 给 len，说明之前的值是一样的
             len = next[len - 1];
         }
     }
@@ -144,6 +145,51 @@ int Index(const MyStr& s,const MyStr& a) {
         }
     }
     free(next);
+#else
+    /**
+     * 1. 第 0 位 为 0
+     * 2. 第 1 位 若与 第 0 位 相同 = 0 
+     * 3. 从第 2 位 开始和 data[next[j]] 的值进行比较
+     *   1. 相同 = next[next[j]] 别人的值
+     *   2. 不同 = next[j] 自己的值
+     */
+    uint32_t* nextval = (uint32_t*)malloc((a.size - 1) * sizeof(uint32_t));
+    nextval[0] = 0;
+    uint32_t i = 1, j = 0;
+    while(i < a.size - 1) {
+        if(j == 0 || a.data[i] == a.data[j]) {
+            i++; j++;
+            if(a.data[i] != a.data[j]) nextval[i] = j;
+            else nextval[i] = nextval[j];
+        } else {
+            j = nextval[j];
+        }
+    }
+#if TEST
+    printf("== nextval ==\n");
+    for(i = 0; i < a.size - 1; i++) {
+        printf("%u ",nextval[i]);
+    }
+    printf("\n== nextval ==\n");
+#endif
+    i = 0;
+    j = 0;
+    while ( i < s.size - 1) {
+        if(s.data[i] == a.data[j]) {
+            i++;
+            j++;
+        } else if(j > 0) {
+            j = nextval[j - 1];
+        } else {
+            i++;
+        }
+        if(j == a.size - 1) {
+            free(nextval);
+            return i - j;
+        }
+    }
+    free(nextval);
+#endif
     return -1;
 }
 

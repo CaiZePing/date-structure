@@ -1,6 +1,7 @@
 #include "mystring.hpp"
 
 int main() {
+#if NEXT == 1
     MyStr s;
     MyStr a;
     MyStr b;
@@ -31,5 +32,18 @@ int main() {
     DestroyString(s);
     DestroyString(a);
     DestroyString(b);
+#else
+    MyStr s;
+    MyStr a;
+    char chars[] = "abbcabcacbab";
+    char chara[] = "abc";
+    StrAssign(s, chars);
+    StrAssign(a, chara);
+
+    printf("index = %d\n" ,Index(s, a));
+
+    DestroyString(s);
+    DestroyString(a);
+#endif
     return 0;
 }
